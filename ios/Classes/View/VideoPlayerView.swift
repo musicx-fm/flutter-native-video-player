@@ -831,7 +831,7 @@ import QuartzCore
 
         // Emit current time and duration
         let currentTimeSeconds = CMTimeGetSeconds(player.currentTime())
-        let durationSeconds = CMTimeGetSeconds(currentItem.duration)
+        let durationSeconds = CMTimeGetSeconds(currentItem.playableDuration)
 
         if !currentTimeSeconds.isNaN && !durationSeconds.isNaN && durationSeconds > 0 {
             let duration = Int(durationSeconds * 1000)
@@ -894,7 +894,7 @@ import QuartzCore
             // For shared players, only send current playback state and position
             if let player = player, let currentItem = player.currentItem {
                 let currentTimeSeconds = CMTimeGetSeconds(player.currentTime())
-                let durationSeconds = CMTimeGetSeconds(currentItem.duration)
+                let durationSeconds = CMTimeGetSeconds(currentItem.playableDuration)
 
                 // Check for NaN or invalid times
                 if currentTimeSeconds.isNaN || durationSeconds.isNaN {

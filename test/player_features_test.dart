@@ -118,6 +118,25 @@ void main() {
       expect((call.arguments as Map).containsKey('startAtMs'), isFalse);
     });
 
+    testWidgets('passes mediaDurationMs to the platform', (tester) async {
+      await attachView(tester);
+      await controller.load(
+        url: 'https://example.com/v.mp4',
+        mediaDuration: const Duration(milliseconds: 213089),
+      );
+
+      final call = calls.lastWhere((c) => c.method == 'load');
+      expect((call.arguments as Map)['mediaDurationMs'], 213089);
+    });
+
+    testWidgets('omits mediaDurationMs when unknown', (tester) async {
+      await attachView(tester);
+      await controller.load(url: 'https://example.com/v.mp4');
+
+      final call = calls.lastWhere((c) => c.method == 'load');
+      expect((call.arguments as Map).containsKey('mediaDurationMs'), isFalse);
+    });
+
     testWidgets('force loads over an already-loaded video', (tester) async {
       await attachView(tester);
       await controller.load(url: 'https://example.com/a.mp4');

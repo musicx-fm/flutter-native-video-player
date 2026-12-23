@@ -119,7 +119,8 @@ extension VideoPlayerView {
         }
 
         // --- Playback duration & elapsed time ---
-        if let duration = player?.currentItem?.asset.duration {
+        if let item = player?.currentItem {
+            let duration = item.cappedToPlaybackEnd(item.asset.duration)
             let durationSeconds = CMTimeGetSeconds(duration)
             if durationSeconds.isFinite {
                 nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = durationSeconds

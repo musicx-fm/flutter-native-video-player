@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   renewal.
 
 ### Fixed
+- **iOS no longer plays silence after fragmented MP4 audio.** AVPlayer reports
+  twice the real length for files such as YouTube's audio-only AAC.
+  `load(mediaDuration: ...)` ends playback at the real length and reports it in
+  the `loaded` and `timeUpdate` events and in Now Playing.
 - **iOS FairPlay now generates a real SPC from the application certificate and
   HLS `skd://` content identifier.** Content key requests no longer fail when
   `AVContentKeyRequest.initializationData` is absent, and requests received

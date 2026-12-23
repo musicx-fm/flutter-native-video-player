@@ -198,7 +198,7 @@ extension VideoPlayerView {
                 }
             } else {
                 // Regular VOD content (including VOD HLS) - use item duration
-                let duration = currentItem.duration
+                let duration = currentItem.playableDuration
                 durationSeconds = CMTimeGetSeconds(duration)
             }
 

@@ -243,6 +243,7 @@ class NativeVideoPlayerController {
   /// Offline download id of the last [load] call (offline loads have no URL);
   /// retained for the same eviction re-load purpose.
   String? _lastLoadOfflineDownloadId;
+  Duration? _lastLoadMediaDuration;
 
   /// Method channel wrapper for platform communication
   VideoPlayerMethodChannel? _methodChannel;
@@ -1006,6 +1007,7 @@ class NativeVideoPlayerController {
         drmConfig: _lastLoadDrmConfig,
         offlineDownloadId: offlineDownloadId,
         startAt: _evictionResumePosition,
+        mediaDuration: _lastLoadMediaDuration,
         force: true,
       );
     } catch (e) {
@@ -1462,6 +1464,11 @@ class NativeVideoPlayerController {
   /// position is applied natively before the first frame, so there is no
   /// visible seek after playback starts.
   ///
+  /// Pass [mediaDuration] when the real length of a [url] is known. AVPlayer
+  /// doubles the length of some fragmented MP4 files and plays silence for the
+  /// second half; iOS then ends playback at, and reports, [mediaDuration].
+  /// Android ignores it.
+  ///
   /// [force] loads even when the current state is `loaded` (the guard that
   /// prevents accidental double-loads). Use it to replace the current video
   /// with a different one, e.g. for playlist advancement.
@@ -1476,6 +1483,7 @@ class NativeVideoPlayerController {
     Map<String, dynamic>? drmConfig,
     List<NativeVideoPlayerSidecarSubtitle>? sidecarSubtitles,
     Duration? startAt,
+    Duration? mediaDuration,
     bool force = false,
     String? offlineDownloadId,
   }) async {
@@ -1505,6 +1513,7 @@ class NativeVideoPlayerController {
     _lastLoadHeaders = headers;
     _lastLoadDrmConfig = drmConfig;
     _lastLoadOfflineDownloadId = offlineDownloadId;
+    _lastLoadMediaDuration = mediaDuration;
 
     // An A-B range only makes sense for the video it was set on.
     _playbackRange = null;
@@ -1525,6 +1534,7 @@ class NativeVideoPlayerController {
         // non-URL sources render through the Flutter overlay only.
         sidecarSubtitles: _androidSidecarMaps(sidecarSubtitles),
         startAtMs: startAt?.inMilliseconds,
+        mediaDurationMs: mediaDuration?.inMilliseconds,
         offlineDownloadId: offlineDownloadId,
       );
 

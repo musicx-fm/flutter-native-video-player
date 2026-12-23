@@ -70,6 +70,7 @@ class VideoPlayerMethodChannel {
     Map<String, dynamic>? drmConfig,
     List<Map<String, dynamic>>? sidecarSubtitles,
     int? startAtMs,
+    int? mediaDurationMs,
     String? offlineDownloadId,
   }) async {
     assert(
@@ -105,6 +106,10 @@ class VideoPlayerMethodChannel {
 
     if (startAtMs != null && startAtMs > 0) {
       params['startAtMs'] = startAtMs;
+    }
+
+    if (mediaDurationMs != null && mediaDurationMs > 0) {
+      params['mediaDurationMs'] = mediaDurationMs;
     }
 
     await _methodChannel.invokeMethod<void>('load', params);

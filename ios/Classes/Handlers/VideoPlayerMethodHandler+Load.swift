@@ -61,6 +61,7 @@ extension VideoPlayerView {
         let mediaInfo = arguments["mediaInfo"] as? [String: Any]
         let drmConfig = arguments["drmConfig"] as? [String: Any]
         let startAtMs = arguments["startAtMs"] as? Int ?? 0
+        let mediaDurationMs = arguments["mediaDurationMs"] as? Int ?? 0
 
         // New media starts in Auto: clear any manual-quality pin so the
         // viewport cap (if configured) applies again.
@@ -174,7 +175,13 @@ extension VideoPlayerView {
             }
         }
 
-        loadPlayerItem(asset: asset, autoPlay: autoPlay, startAtMs: startAtMs, result: result)
+        loadPlayerItem(
+            asset: asset,
+            autoPlay: autoPlay,
+            startAtMs: startAtMs,
+            mediaDurationMs: mediaDurationMs,
+            result: result
+        )
     }
 
     /// Loads a completed offline download (encrypted movpkg + persisted
@@ -273,9 +280,14 @@ extension VideoPlayerView {
         asset: AVURLAsset,
         autoPlay: Bool,
         startAtMs: Int,
+        mediaDurationMs: Int = 0,
         result: @escaping FlutterResult
     ) {
         let playerItem = AVPlayerItem(asset: asset)
+
+        if mediaDurationMs > 0 {
+            playerItem.forwardPlaybackEndTime = CMTime(value: CMTimeValue(mediaDurationMs), timescale: 1000)
+        }
 
         // Optional buffer tuning from NativeVideoPlayerConfig (0/default =
         // AVPlayer decides automatically)
@@ -413,7 +425,7 @@ extension VideoPlayerView {
                 npLog("🎬 Video ready to play")
 
                 // Get duration
-                let duration = item.duration
+                let duration = item.playableDuration
                 let durationSeconds = CMTimeGetSeconds(duration)
 
                 // Send Flutter event with duration (only if valid)

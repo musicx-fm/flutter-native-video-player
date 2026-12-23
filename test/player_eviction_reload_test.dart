@@ -111,6 +111,7 @@ void main() {
         await controller.load(
           url: 'https://example.com/video.m3u8',
           headers: {'Referer': 'https://example.com'},
+          mediaDuration: const Duration(minutes: 3),
         );
 
         // Native evicts this controller's player under the LRU cap.
@@ -130,6 +131,7 @@ void main() {
         final args = Map<Object?, Object?>.from(reload.arguments as Map);
         expect(args['url'], 'https://example.com/video.m3u8');
         expect(args['startAtMs'], 5250);
+        expect(args['mediaDurationMs'], 180000);
         expect(args['headers'], {'Referer': 'https://example.com'});
 
         // One-shot: the next play() goes straight through.
